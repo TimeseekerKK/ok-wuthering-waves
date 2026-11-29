@@ -2,6 +2,38 @@
 
 Release history starts at v3.0.0.
 
+## v3.8.18 (2026-11-27)
+- Daily Task: added an optional "Use Echo Box for Daily Echo" setting (off by default) to use one Echo box from the Bag when daily activity is still below 100 and then claim daily rewards (Simplified Chinese, Traditional Chinese, and English game UI).
+- Auto Combat: fixed Lily's Slumberland hand-off stalls, post-combat switches back to a sleeping Lily, alternate heavy-attack handling, and mid-switch Concerto spike / stale combat-check edge cases.
+- “3.8 拉海洛方块·逆转”: bounded move search on four-tray stages with a 3-second time limit so move planning no longer hangs.
+
+## v3.8.17 (2026-11-27)
+- Child session: fixed the game view covering pop-ups and tooltips, more reliable reconnects, and the game is muted while the window is in the background (ok-script 3.0.15b2).
+
+## v3.8.16 (2026-11-26)
+- New option: run the PC game in a Windows child session, so tasks never move your own mouse or keyboard (ok-script 3.0.15b1, beta).
+- Installers and portable archives are smaller.
+
+## v3.8.15 (2026-11-25)
+- Fixed repeated OCR errors and restored Simplified Chinese conversion when using the Traditional Chinese interface.
+- Scheduled runs now exit if game login times out, and revive recovery gives waypoint travel more time to finish.
+- Domain farming can re-enter from the Guidebook if Rechallenge fails to reach the next start prompt.
+- Auto Combat reads the Concerto gauge more accurately and spends less time on stalled skill attempts and support swaps. Fixed an extra switch after Suisui's Resonance Skill.
+- Auto Combat respects Lily's Slumberland timing when choosing who to switch in and preserves custom mouse button bindings during OCR hotkey detection.
+
+## v3.8.14 (2026-11-24)
+
+- Cloud game: frames are now read straight from the game's video stream instead of capturing the browser window, so capture keeps working while the browser is minimized (ok-script 3.0.13).
+- Cloud game: starting again after a failed browser launch now works without restarting ok-ww (ok-script 3.0.12).
+- When a task stops with an error, the screenshot is now saved even if the error came right after a wait, and goes to `screenshots/error/` named like `error_DailyTask_CannotFindException` (ok-script 3.0.11).
+- “3.8 拉海洛方块·逆转” no longer saves a screenshot every time a placement preview misses; it still retries and logs a warning.
+
+## v3.8.13 (2026-11-23)
+
+- “3.8 拉海洛方块·逆转”: no longer crashes when a stage clears more blocks than predicted (explosive and faulty blocks).
+- “3.8 拉海洛方块·逆转”: closes the mechanic manuals that appear over the board in the new stages, and recognizes boards with four piece trays.
+- “3.8 拉海洛方块·逆转”: recognizes the board even when its top border sits a few pixels higher or lower.
+
 ## v3.8.12 (2026-11-22)
 
 - Moved Daily Task back to the top of the task list.
