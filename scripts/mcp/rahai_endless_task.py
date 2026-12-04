@@ -17,7 +17,9 @@ TRAYS = (255, 495, 735, 975)
 LINES = rules.ROWS + rules.COLS
 LEFT = rules.COLS[0]
 RIGHT = rules.COLS[-1]
-WHITE_DIGITS = re.compile(r"\s*[\d,，]+\s*")
+SCORE_NUMBER = r"\d+(?:[,，]\d{3})*"
+CONFIRMATION_SCORE = re.compile(r"当前积分\s*[:：]?\s*(" + SCORE_NUMBER + r")")
+FINAL_SCORE = re.compile(r"最终积分\s*[:：]?\s*(" + SCORE_NUMBER + r")")
 
 
 def read_endless(frame):
@@ -96,6 +98,8 @@ def choose(board, excluded):
 
 
 class Task(RahaiBlocksTask):
+    target_score = None
+
     def reset_to_start(self):
         self.log_info("Continue the current endless score without resetting it.")
 
@@ -116,9 +120,68 @@ class Task(RahaiBlocksTask):
 
     def read_score(self):
         for box in self.ocr(.067, .126, .184, .172):
-            if WHITE_DIGITS.fullmatch(box.name):
-                return int(re.sub(r"\D", "", box.name))
+            if re.fullmatch(SCORE_NUMBER, box.name.strip()):
+                return int(box.name.replace(",", "").replace("，", ""))
         return None
+
+    def _read_labeled_score(self, region, pattern):
+        text = " ".join(box.name for box in self.ocr(*region))
+        if match := pattern.search(text):
+            return int(match[1].replace(",", "").replace("，", ""))
+        return None
+
+    def _final_score(self):
+        return self._read_labeled_score((.36, .40, .64, .50), FINAL_SCORE)
+
+    def _wait_for_board_score(self):
+        def visible_score():
+            score = self.read_score()
+            return (score,) if score is not None else None
+
+        reading = visible_score() or self.wait_until(visible_score, time_out=3)
+        if not reading:
+            self.save('score-unreadable')
+            raise RuntimeError("无法读取当前积分，已停止落块。")
+        return reading[0]
+
+    def _target_result(self, count, final_score):
+        self.save('endless-result')
+        if final_score < self.target_score:
+            raise RuntimeError(f"挑战已结束，最终 {final_score} 分，未达到目标 {self.target_score} 分。")
+        self.log_info(f"已结算 {final_score} 分，达到目标 {self.target_score} 分。")
+        return {'moves': count, 'score': final_score, 'target_score': self.target_score, 'settled': True}
+
+    def _stopped(self, count, score, reason):
+        if self.target_score is None:
+            return {'moves': count, 'score': score, 'reason': reason}
+        final_score = self._final_score()
+        if final_score is not None:
+            return self._target_result(count, final_score)
+        raise RuntimeError(f"本局已停止（{reason}），上次读数 {score}，目标 {self.target_score} 分。")
+
+    def _settle_target(self, interaction, count):
+        if not interaction.clickable():
+            raise RuntimeError("游戏已离开前台，未进行结算。")
+        self.click(.942, .060, down_time=.10, after_sleep=.5)
+
+        def confirmation():
+            score = self._read_labeled_score((.30, .42, .72, .53), CONFIRMATION_SCORE)
+            button = self.ocr(.57, .58, .74, .67, match="确认结算") if score is not None else None
+            return (score, button[0]) if button else None
+
+        dialog = self.wait_until(confirmation, time_out=5)
+        if not dialog or dialog[0] < self.target_score:
+            self.save('settlement-not-confirmed')
+            score = dialog[0] if dialog else '无法读取'
+            raise RuntimeError(f"结算确认框当前积分为 {score}，目标 {self.target_score} 分，已暂停。")
+        if not interaction.clickable():
+            raise RuntimeError("游戏已离开前台，未确认结算。")
+        self.click(dialog[1], down_time=.10, after_sleep=.9)
+        final_score = self.wait_until(self._final_score, time_out=8)
+        if final_score is None:
+            self.save('settlement-not-verified')
+            raise RuntimeError("已点击确认结算，未识别到最终积分。")
+        return self._target_result(count, final_score)
 
     def run(self):
         interaction = PynputInteraction(self.executor.device_manager.capture_method, self.hwnd)
@@ -133,19 +196,29 @@ class Task(RahaiBlocksTask):
         self.next_frame()
         score = self.read_score()
         self.log_info(f"Starting score={score}")
-        while count < 1200:
+        while True:
             self.next_frame()
             board = self._playable_board() or self.wait_until(self._playable_board, time_out=3)
             if not board:
                 self.save('board-ended-or-unrecognized')
-                return {'moves': count, 'score': score, 'reason': 'board ended or unrecognized'}
+                return self._stopped(count, score, 'board ended or unrecognized')
             if not interaction.clickable():
                 self.save('focus-lost')
                 raise RuntimeError("Game lost foreground focus before placement.")
+            if self.target_score is not None:
+                score = self._wait_for_board_score()
+                if score >= self.target_score:
+                    self.sleep(.18)
+                    self.next_frame()
+                    score = self._wait_for_board_score()
+                    if score >= self.target_score:
+                        return self._settle_target(interaction, count)
+            if count >= 1200:
+                break
             move = choose(board, rejected)
             if move is None:
                 self.save('no-placement')
-                return {'moves': count, 'score': score, 'reason': 'no valid placement'}
+                return self._stopped(count, score, 'no valid placement')
             self.log_info(f"Trying slot={move.slot+1}, row={move.row+1}, col={move.col+1}, turns={move.turns}")
             if not self._place(interaction, board, move):
                 self.save('preview-miss')
@@ -184,7 +257,7 @@ class Task(RahaiBlocksTask):
                 self.sleep(.12)
             if actual is None:
                 self.save('unconfirmed-placement')
-                return {'moves': count, 'score': score, 'reason': 'placement not visually confirmed'}
+                return self._stopped(count, score, 'placement not visually confirmed')
 
             if actual.mask != expected:
                 self.log_info(f"Observed special clear: expected={expected:#018x} actual={actual.mask:#018x}")
@@ -200,4 +273,4 @@ class Task(RahaiBlocksTask):
                 self.save(f'move-{count}')
 
         self.save('safety-limit')
-        return {'moves': count, 'score': score, 'reason': 'move limit'}
+        return self._stopped(count, score, 'move limit')
