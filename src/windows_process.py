@@ -1,4 +1,4 @@
-"""Launch the Windows application in a CPython host named Command.exe."""
+"""Launch the Windows application in a named CPython host."""
 
 import ctypes
 import os
@@ -7,6 +7,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+
+
+PROCESS_IMAGE_NAME = "47892.exe"
 
 
 def use_command_process():
@@ -18,7 +21,7 @@ def use_command_process():
     if not kernel.GetModuleFileNameW(None, image, len(image)):
         raise ctypes.WinError()
     interpreter = Path(image.value)
-    if interpreter.name.casefold() == "command.exe":
+    if interpreter.name.casefold() == PROCESS_IMAGE_NAME.casefold():
         # Keep multiprocessing and updater restarts on the original interpreter.
         if original := os.environ.pop("OK_WW_BASE_EXECUTABLE", None):
             sys._base_executable = original
@@ -34,7 +37,7 @@ def use_command_process():
     cache = Path(__file__).resolve().parent / "__pycache__"
     cache.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=cache, prefix="ok-ww-") as directory:
-        host = Path(directory) / "Command.exe"
+        host = Path(directory) / PROCESS_IMAGE_NAME
         shutil.copyfile(interpreter, host)
         previous_directory = ctypes.create_unicode_buffer(32768)
         kernel.GetDllDirectoryW(len(previous_directory), previous_directory)
