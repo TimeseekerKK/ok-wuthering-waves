@@ -2,6 +2,43 @@
 
 Release history starts at v3.0.0.
 
+## v3.8.37 (2026-12-21)
+- The cloud browser now adjusts its window once to fit the game around the toolbar and borders, then respects manual resizing.
+- Daily tasks in the browser now check the Battle Pass title and level so the XP bar no longer causes rewards to be skipped.
+- When farming Resonator materials in Simplified Chinese, OK-WW rechecks stock on the cultivation page if reward details are unreadable. It stops if the increase cannot be verified.
+
+## v3.8.36 (2026-12-20)
+- When changing Echo main stats in the Simplified Chinese game, OK-WW now distinguishes CRIT Rate from CRIT DMG and stops if it cannot verify the selection.
+- In browser mode, daily tasks open the Battle Pass from the Terminal and skip rewards if the page cannot be verified.
+
+## v3.8.35 (2026-12-19)
+- Cloud startup checks the browser page size even when the desktop window is smaller. On PC, OK-WW checks for an existing game process or window before launching again.
+- Cultivation farming follows the selected material row, checks weekly attempts and stops if the map opens instead of the challenge.
+- Echo enhancement now supports a second optional substat group. Either group can qualify on its own. Existing settings stay in effect.
+- Daily tasks now report skipped Battle Pass rewards when the page cannot be detected.
+- 4C Echo farming waits through brief reconnects and checks the dungeon and Rechallenge prompt before retrying.
+
+## v3.8.34 (2026-12-18)
+- After revival, OK-WW waits for the open world before looking for a healing waypoint. If the map does not appear, it retries from the Guidebook once.
+- Nightmare Nest now limits repeated fights after pickup, return teleports and visits with zero progress. Stalled nests are skipped for the rest of the run.
+- If the selected PC window disappears and no device is connected, OK-WW keeps PC selected. To hide the browser, turn off “Enable Cloud Game” in Cloud Game settings and restart OK-WW.
+- When the game uses Traditional Chinese, automatic login now recognizes the “點擊連線” prompt even when OCR converts it to “点击联线”.
+
+## v3.8.33 (2026-12-18)
+- After revival, OK-WW waits for the open world before looking for a healing waypoint. If the map does not appear, it retries from the Guidebook once.
+- Nightmare Nest now limits repeated fights after pickup, return teleports and visits with zero progress. Stalled nests are skipped for the rest of the run.
+- If the selected PC window disappears and no device is connected, OK-WW keeps PC selected. To hide the browser, turn off “Enable Cloud Game” in Cloud Game settings and restart OK-WW.
+- When the game uses Traditional Chinese, automatic login now recognizes the “點擊連線” prompt even when OCR converts it to “点击联线”.
+
+## v3.8.32 (2026-12-18)
+- When the game uses Traditional Chinese, automatic login now recognizes the “點擊連線” prompt even when OCR converts it to “点击联线”.
+
+## v3.8.31 (2026-12-16)
+- Added offline installers ending in `-http-update.exe`. They update from ZIP packages without Git or pip. The original installers remain available.
+- Portable packages now include `ok-ww.exe` alongside `ok-ww.cmd`. Users upgrading a CMD-only copy can run the CMD once to add the EXE.
+- Cloud browser play now supports 1080p, 900p and 720p. Optional compatibility mode limits repeated Esc presses while recovering from menus.
+- Account switching now checks for the Connect prompt before clicking and dismisses monthly card and reward popups that can block logout.
+
 ## v3.8.30 (2026-12-13)
 - Updated ok-script to 3.0.27b2. In a Windows child session the game is no longer pulled to the front every half second; it comes forward only when a task clicks or presses a key, so you can use OK-WW's own window while it waits for triggers or watches the screen.
 

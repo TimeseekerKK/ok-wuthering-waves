@@ -11,6 +11,7 @@ from ok import CannotFindException
 from ok.core.events import communicate
 import cv2
 
+from src import cloud_compat
 from src.Labels import Labels
 from src.scene.WWScene import WWScene
 
@@ -18,7 +19,8 @@ logger = Logger.get_logger(__name__)
 number_re = re.compile(r'(\d+)')
 stamina_re = re.compile(r'(\d+)/(\d+)')
 LOGIN_TEXTS = ["登录", re.compile('Log|点击连接|Click to Connect', re.IGNORECASE), '登入']
-CONNECT_TEXT = re.compile(r'點擊連線|點擊連接|点击连接|Click\s+to\s+Connect', re.IGNORECASE)
+# OCR auto_simplify can turn 連線 and 連接 into 联线 and 联接.
+CONNECT_TEXT = re.compile(r'點擊連線|點擊連接|点击连接|点击联[线接]|Click\s+to\s+Connect', re.IGNORECASE)
 LOGIN_CLICK_SETTLE_TIME = 4  # seconds; keep below AutoLoginTask trigger_interval (5) so triggers don't overlap
 RECHALLENGE_TEXT = re.compile(r'^\s*(?:重新挑战|重新挑戰|再次挑战|再次挑戰|Rechallenge)\s*$', re.IGNORECASE)
 # 云游戏网页弹窗, 如 【云服务错误：1020】检测到您已长时间未进行操作，已和服务器断开连接。
@@ -43,6 +45,7 @@ BOOK_VISIBLE_ROWS = 4
 
 class BaseWWTask(BaseTask):
     map_zoomed = False
+    _cloud_back_brake = None
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -729,7 +732,22 @@ class BaseWWTask(BaseTask):
         self.click(cancel, after_sleep=2)
         return cancel
 
+    def back(self, *args, after_sleep=0, returning_to_main=False, **kwargs):
+        if cloud_compat.compat_enabled() and self.is_browser():
+            if self._cloud_back_brake is None:
+                self._cloud_back_brake = cloud_compat.BackBrake()
+            brake = self._cloud_back_brake
+            if not brake.allow(returning_to_main):
+                if not brake.warned:
+                    self.log_warning(self.tr('Cloud ESC rate limit reached. Waiting before retrying.'))
+                    brake.warned = True
+                self.sleep(0.5)
+                return False
+        return super().back(*args, after_sleep=after_sleep, **kwargs)
+
     def ensure_main(self, esc=True, time_out=30):
+        if getattr(self, '_cloud_back_brake', None):
+            self._cloud_back_brake.start_return()
         self.info_set('current task', f'wait main esc={esc}')
         self.login_screen_visible = False
         if not self.logged_in:
@@ -761,7 +779,7 @@ class BaseWWTask(BaseTask):
             return self.in_team_and_world()
         if esc:
             self.log_debug('main esc')
-            self.back(after_sleep=2)
+            self.back(after_sleep=2, returning_to_main=True)
             return False
 
     def find_cloud_disconnect(self):
@@ -842,6 +860,9 @@ class BaseWWTask(BaseTask):
                 if boxes := self.find_boxes(texts, boundary=self.box_of_screen(0.37, 0.63, 0.63, 0.99, hcenter=True,
                                                                                vcenter=True)):
                     self.login_screen_visible = bool(self.find_boxes(boxes, match=CONNECT_TEXT))
+                    # The side template may also match a HUD icon. Never click unrelated lower text.
+                    if not self.login_screen_visible:
+                        return False
                     self.log_info(self.tr('wait_login {switch_login} {boxes}').format(switch_login=switch_login, boxes=boxes))
                     self.click_relative(0.503, 0.926, hcenter=True, vcenter=True, after_sleep=3)
                     return False
@@ -1083,7 +1104,7 @@ class BaseWWTask(BaseTask):
             raise Exception(self.tr('unknown_lang {name}').format(name=name))
         self.click_relative(x, y, after_sleep=after_sleep, name=name)
 
-    def openF2Book(self, feature="gray_book_all_monsters"):
+    def openF2Book(self, feature="gray_book_all_monsters", *, select_tab=True):
         if hasattr(self, 'reset_to_false'):
             self.reset_to_false('opening book')
         self.ensure_main()
@@ -1105,7 +1126,8 @@ class BaseWWTask(BaseTask):
             self.log_error(self.tr("can't find gray_book_boss, make sure f2 is the hotkey for book"), notify=True)
             raise Exception(self.tr("can't find gray_book_boss, make sure f2 is the hotkey for book"))
         self.sleep(2)
-        self.click_box(gray_book_boss, after_sleep=1.5)
+        if select_tab:
+            self.click_box(gray_book_boss, after_sleep=1.5)
         return gray_book_boss
 
     def click_traval_button(self):

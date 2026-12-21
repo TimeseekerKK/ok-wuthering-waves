@@ -2,6 +2,43 @@
 
 El historial comienza en v3.0.0.
 
+## v3.8.37 (2026-12-21)
+- La ventana del navegador del juego en la nube se ajusta una vez para compensar los bordes y la barra de herramientas. Después puedes cambiar su tamaño manualmente.
+- En el navegador, las tareas diarias comprueban el título y el nivel del pase de batalla para evitar que la barra de experiencia impida recoger las recompensas.
+- Al obtener materiales de Resonadores en chino simplificado, si no se pueden leer los detalles de la recompensa, se comprueban las existencias en la página de objetivos de desarrollo. La tarea se detiene si no se puede confirmar el aumento.
+
+## v3.8.36 (2026-12-20)
+- Al cambiar el atributo principal de los Ecos en el juego en chino simplificado, OK-WW distingue la probabilidad de crítico del daño crítico y se detiene si no puede verificar la selección.
+- En el navegador, las tareas diarias abren el pase de batalla desde el terminal y omiten la recogida de recompensas si no se puede verificar la página.
+
+## v3.8.35 (2026-12-19)
+- Al iniciar en la nube se comprueba el tamaño de la página aunque la ventana sea más pequeña. En PC se busca un proceso o una ventana del juego antes de volver a iniciarlo.
+- La obtención de materiales sigue la fila seleccionada, comprueba los intentos semanales y se detiene si se abre el mapa en lugar del desafío.
+- La mejora de Ecos admite un segundo grupo opcional de atributos secundarios. Basta con que un grupo cumpla los requisitos por sí solo. Se conserva la configuración anterior.
+- Las tareas diarias avisan si se omite la recogida de recompensas porque no se detectó la página del pase de batalla.
+- Al obtener Ecos de coste 4, se espera durante reconexiones breves y se comprueban la instancia y el botón de repetir el desafío antes de reintentar.
+
+## v3.8.34 (2026-12-18)
+- Tras revivir, OK-WW espera a volver al mundo abierto antes de buscar un punto de teletransporte para curarse. Si el mapa no se abre, vuelve a intentarlo una vez desde la guía.
+- En los nidos de pesadilla se limitan los combates repetidos tras la recogida, los teletransportes de regreso y las visitas sin progreso. Al alcanzar el límite, se omite ese nido durante el resto de la sesión.
+- Si desaparece la ventana de PC seleccionada y no hay dispositivos conectados, se mantiene la selección de PC. Para ocultar el navegador, desactiva «Activar el juego en la nube» en los ajustes del juego en la nube y reinicia OK-WW.
+- Si el juego está en chino tradicional, el inicio de sesión automático ahora reconoce «點擊連線» incluso cuando el OCR lo convierte en «点击联线».
+
+## v3.8.33 (2026-12-18)
+- Tras revivir, OK-WW espera a volver al mundo abierto antes de buscar un punto de teletransporte para curarse. Si el mapa no se abre, vuelve a intentarlo una vez desde la guía.
+- En los nidos de pesadilla se limitan los combates repetidos tras la recogida, los teletransportes de regreso y las visitas sin progreso. Al alcanzar el límite, se omite ese nido durante el resto de la sesión.
+- Si desaparece la ventana de PC seleccionada y no hay dispositivos conectados, se mantiene la selección de PC. Para ocultar el navegador, desactiva «Activar el juego en la nube» en los ajustes del juego en la nube y reinicia OK-WW.
+- Si el juego está en chino tradicional, el inicio de sesión automático ahora reconoce «點擊連線» incluso cuando el OCR lo convierte en «点击联线».
+
+## v3.8.32 (2026-12-18)
+- Si el juego está en chino tradicional, el inicio de sesión automático ahora reconoce «點擊連線» incluso cuando el OCR lo convierte en «点击联线».
+
+## v3.8.31 (2026-12-16)
+- Se añadieron instaladores sin conexión que terminan en `-http-update.exe`. Se actualizan con paquetes ZIP sin Git ni pip. Los instaladores originales siguen disponibles.
+- Los paquetes portátiles incluyen `ok-ww.exe` y `ok-ww.cmd`. Si actualizas una versión que solo tenía el CMD, ejecútalo una vez para añadir el EXE.
+- El juego en la nube desde el navegador admite 1080p, 900p y 720p. El modo de compatibilidad opcional limita las pulsaciones repetidas de Esc al salir de los menús.
+- Al cambiar de cuenta, se comprueba el aviso de conexión antes de hacer clic y se cierran las ventanas del pase mensual y de recompensas que pueden impedir el cierre de sesión.
+
 ## v3.8.30 (2026-12-13)
 - Se actualizó ok-script a 3.0.27b2. En una sesión secundaria de Windows el juego ya no se trae al frente cada medio segundo; solo pasa al frente cuando una tarea hace clic o pulsa una tecla, así que puedes usar la ventana de OK-WW mientras espera disparadores u observa la pantalla.
 
